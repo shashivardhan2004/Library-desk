@@ -3,7 +3,7 @@ from app import models
 from app.database import Base, engine
 from fastapi import FastAPI
 
-from app.routers import books
+from app.routers import books,auth
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -13,6 +13,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="LibraryDesk", version="1.0.0", lifespan=lifespan)
 
 app.include_router(books.router)
+app.include_router(auth.router)
 
 @app.get("/health")
 def health():

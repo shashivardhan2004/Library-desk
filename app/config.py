@@ -6,6 +6,9 @@ class Settings(BaseSettings):
 
     database_url: str
     secret_key: str = ""
+    access_token_minutes: int = 30
+    librarian_email: str
+    librarian_password: str
 
     @property
     def sqlalchemy_url(self) -> str:
