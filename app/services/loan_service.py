@@ -46,3 +46,21 @@ def borrow_book(db: Session, user: User, book_id: int) -> Loan:
     db.refresh(loan)
     logger.info("user %s borrowed book %s", user.id, book.id)
     return loan
+
+def return_book(db: Session, user: User, loan_id: int) -> Loan:
+    loan = db.get(Loan, loan_id)
+    if loan is None:
+        raise HTTPException(status_code=404, detail="Loan not found")
+    if loan.user_id != user.id and user.role != "librarian":
+        raise HTTPException(status_code=403, detail="This is not your loan")
+    if loan.returned_on is not None:
+        raise HTTPException(status_code=409, detail="Already returned")
+    book = db.scalar(select(Book).where(Book.id == loan.book_id).with_for_update())
+    today = date.today()
+    loan.returned_on = today
+    loan.fine = calculate_fine(loan.due_on, today)
+    book.copies_available += 1
+    db.commit()
+    db.refresh(loan)
+    logger.info("loan %s returned, fine %s", loan.id, loan.fine)
+    return loan
