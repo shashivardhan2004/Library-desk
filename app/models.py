@@ -11,6 +11,7 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default="member")
     loans: Mapped[list["Loan"]] = relationship(back_populates="user")
+    phone: Mapped[str | None] = mapped_column(String(15))
 
 class Book(Base):
     __tablename__ = "books"
